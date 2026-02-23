@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Modern E-Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-header i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        .auth-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="auth-card glass">
+        <div class="auth-header">
+            <i class="fas fa-wallet"></i>
+            <h1>Welcome Back</h1>
+            <p style="color: var(--text-muted)">Login to your account</p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Username / Email</label>
+                <input type="text" id="username" required placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login Now</button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="register.html">Register</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Check Admin Login
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                appData.currentUser = {
+                    username: 'Admin',
+                    name: 'Dio Admin',
+                    role: 'admin'
+                };
+                saveToStorage();
+                showToast('Welcome Admin!');
+                setTimeout(() => window.location.href = 'admin-dashboard.html', 1000);
+                return;
+            }
+
+            // Check User Login
+            const user = appData.users.find(u =>
+                (u.username === username || u.email === username) && u.password === password
+            );
+
+            if (user) {
+                appData.currentUser = { ...user, role: 'user' };
+                saveToStorage();
+                showToast('Login successful!');
+                setTimeout(() => window.location.href = 'user-dashboard.html', 1000);
+            } else {
+                showToast('Invalid username or password', 'error');
+            }
+        });
+
+        // Redirect if already logged in
+        if (appData.currentUser) {
+            window.location.href = appData.currentUser.role === 'admin' ? 'admin-dashboard.html' : 'user-dashboard.html';
+        }
+    </script>
+</body>
+</html>

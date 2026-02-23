@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Modern E-Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet logo-icon"></i>
+                <span class="logo-text">PayModern</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="user-dashboard.html" class="nav-link active">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="account-settings.html" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            <a href="#" id="logout-btn" class="nav-link logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main -->
+        <main class="main-content">
+            <header class="top-navbar">
+                <div class="user-welcome">
+                    <h2>Hello, <span id="display-name">User</span>!</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Welcome back to your wallet.</p>
+                </div>
+            </header>
+
+            <div class="balance-card">
+                <div class="balance-label">Total Balance</div>
+                <div class="balance-amount" id="display-balance">Rp 0</div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn" style="background: white; color: var(--primary);" id="open-deposit">
+                        <i class="fas fa-plus"></i> Deposit
+                    </button>
+                    <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid white;" id="open-topup">
+                        <i class="fas fa-paper-plane"></i> Top Up
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass" style="padding: 24px; margin-bottom: 30px;">
+                <h3 style="margin-bottom: 20px;">Recent Transactions</h3>
+                <div class="table-container">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Target / Method</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-list">
+                            <!-- Transactions will be here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="deposit-modal" class="modal-overlay" style="display: none;">
+        <div class="glass modal-content" style="max-width: 400px; padding: 30px; margin: auto; position: relative; top: 100px;">
+            <h3>Deposit Balance</h3>
+            <form id="deposit-form" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="dep-amount" required min="10000" placeholder="Min Rp 10.000">
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="dep-method">
+                        <option value="QRIS">QRIS</option>
+                        <option value="DANA">DANA</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-outline btn-full" onclick="closeModal('deposit-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-full">Deposit Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="topup-modal" class="modal-overlay" style="display: none;">
+        <div class="glass modal-content" style="max-width: 400px; padding: 30px; margin: auto; position: relative; top: 100px;">
+            <h3>Top Up E-Wallet</h3>
+            <form id="topup-form" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>E-Wallet</label>
+                    <select id="tu-target">
+                        <option value="DANA">DANA</option>
+                        <option value="OVO">OVO</option>
+                        <option value="GoPay">GoPay</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="tu-phone" required placeholder="08xxxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="tu-amount" required min="10000">
+                    <div style="font-size: 12px; margin-top: 8px; color: var(--text-muted);">
+                        Admin: Rp 1.500 | Tax: Rp 500
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-outline btn-full" onclick="closeModal('topup-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-full">Process Top Up</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+        }
+    </style>
+
+    <script src="script.js"></script>
+    <script>
+        checkSession('user');
+
+        function updateUI() {
+            const user = appData.users.find(u => u.id === appData.currentUser.id);
+            document.getElementById('display-name').textContent = user.name;
+            document.getElementById('display-balance').textContent = formatRupiah(user.balance);
+
+            const txList = document.getElementById('transaction-list');
+            const userTxs = appData.transactions.filter(tx => tx.userId === user.id)
+                            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            txList.innerHTML = userTxs.map(tx => `
+                <tr>
+                    <td>${new Date(tx.date).toLocaleDateString('id-ID')}</td>
+                    <td style="font-weight: 600; color: ${tx.type === 'Deposit' ? 'var(--success)' : 'var(--danger)'}">${tx.type}</td>
+                    <td>${tx.target}</td>
+                    <td>${formatRupiah(tx.amount)}</td>
+                    <td><span style="background: ${tx.status === 'Success' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)'};
+                                     color: ${tx.status === 'Success' ? 'var(--success)' : 'var(--accent)'};
+                                     padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                        ${tx.status}</span>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center">No transactions yet.</td></tr>';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        document.getElementById('open-deposit').onclick = () => document.getElementById('deposit-modal').style.display = 'block';
+        document.getElementById('open-topup').onclick = () => document.getElementById('topup-modal').style.display = 'block';
+
+        document.getElementById('deposit-form').onsubmit = (e) => {
+            e.preventDefault();
+            const amount = parseInt(document.getElementById('dep-amount').value);
+            const method = document.getElementById('dep-method').value;
+
+            const userIndex = appData.users.findIndex(u => u.id === appData.currentUser.id);
+            appData.users[userIndex].balance += amount;
+
+            appData.transactions.push({
+                id: 'TX' + Date.now(),
+                userId: appData.currentUser.id,
+                userName: appData.currentUser.name,
+                type: 'Deposit',
+                target: method,
+                amount: amount,
+                status: 'Success',
+                date: new Date().toISOString()
+            });
+
+            saveToStorage();
+            updateUI();
+            closeModal('deposit-modal');
+            showToast('Deposit successful!');
+            e.target.reset();
+        };
+
+        document.getElementById('topup-form').onsubmit = (e) => {
+            e.preventDefault();
+            const target = document.getElementById('tu-target').value;
+            const phone = document.getElementById('tu-phone').value;
+            const amount = parseInt(document.getElementById('tu-amount').value);
+            const total = amount + 1500 + 500;
+
+            const userIndex = appData.users.findIndex(u => u.id === appData.currentUser.id);
+            if (appData.users[userIndex].balance < total) {
+                showToast('Insufficient balance!', 'error');
+                return;
+            }
+
+            appData.users[userIndex].balance -= total;
+
+            appData.transactions.push({
+                id: 'TX' + Date.now(),
+                userId: appData.currentUser.id,
+                userName: appData.currentUser.name,
+                type: 'Top Up',
+                target: `${target} (${phone})`,
+                amount: amount,
+                fee: 2000,
+                status: 'Success',
+                date: new Date().toISOString()
+            });
+
+            saveToStorage();
+            updateUI();
+            closeModal('topup-modal');
+            showToast('Top up successful!');
+            e.target.reset();
+        };
+
+        updateUI();
+    </script>
+</body>
+</html>

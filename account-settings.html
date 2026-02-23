@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - Modern E-Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet logo-icon"></i>
+                <span class="logo-text">PayModern</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="user-dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="account-settings.html" class="nav-link active">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            <a href="#" id="logout-btn" class="nav-link logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </aside>
+
+        <!-- Main -->
+        <main class="main-content">
+            <header class="top-navbar">
+                <div class="user-welcome">
+                    <h2>Account Settings</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Update your personal information.</p>
+                </div>
+            </header>
+
+            <div class="glass" style="max-width: 600px; padding: 40px;">
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="set-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="set-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="set-email" readonly style="background: rgba(0,0,0,0.03); cursor: not-allowed;">
+                        <small style="color: var(--text-muted);">Email cannot be changed.</small>
+                    </div>
+                    <hr style="margin: 30px 0; opacity: 0.1;">
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="set-password" placeholder="Leave blank to keep current">
+                    </div>
+                    <div style="margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        checkSession('user');
+
+        function loadSettings() {
+            const user = appData.users.find(u => u.id === appData.currentUser.id);
+            document.getElementById('set-name').value = user.name;
+            document.getElementById('set-username').value = user.username;
+            document.getElementById('set-email').value = user.email;
+        }
+
+        document.getElementById('settings-form').onsubmit = (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('set-name').value;
+            const newUsername = document.getElementById('set-username').value;
+            const newPassword = document.getElementById('set-password').value;
+
+            const userIndex = appData.users.findIndex(u => u.id === appData.currentUser.id);
+
+            // Check if username is taken by others
+            const taken = appData.users.find(u => u.username === newUsername && u.id !== appData.currentUser.id);
+            if (taken) {
+                showToast('Username already taken!', 'error');
+                return;
+            }
+
+            appData.users[userIndex].name = newName;
+            appData.users[userIndex].username = newUsername;
+            if (newPassword) {
+                appData.users[userIndex].password = newPassword;
+            }
+
+            // Update current user session
+            appData.currentUser = { ...appData.users[userIndex], role: 'user' };
+
+            saveToStorage();
+            showToast('Settings updated successfully!');
+        };
+
+        loadSettings();
+    </script>
+</body>
+</html>
