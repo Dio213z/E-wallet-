@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Wallet Top Up - Modern Fintech</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="notification-container"></div>
+
+    <!-- Auth Section -->
+    <section id="auth-section" class="section">
+        <div class="auth-container glass">
+            <div id="login-form-container">
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">Login to your E-Wallet account</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Login</button>
+                    <p class="auth-footer">Don't have an account? <a href="#" id="show-register">Register</a></p>
+                </form>
+            </div>
+
+            <div id="register-form-container" style="display: none;">
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Join our modern fintech platform</p>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email</label>
+                        <input type="email" id="reg-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Register</button>
+                    <p class="auth-footer">Already have an account? <a href="#" id="show-login">Login</a></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Section (User Dashboard) -->
+    <section id="user-section" class="section" style="display: none;">
+        <div class="dashboard-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar glass">
+                <div class="sidebar-header">
+                    <i class="fas fa-wallet logo-icon"></i>
+                    <span class="logo-text">PayModern</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="active" data-page="dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></li>
+                        <li data-page="topup"><i class="fas fa-mobile-alt"></i> <span>Top Up</span></li>
+                        <li data-page="deposit"><i class="fas fa-plus-circle"></i> <span>Deposit</span></li>
+                        <li data-page="history"><i class="fas fa-history"></i> <span>History</span></li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <button id="logout-btn" class="btn btn-outline btn-full"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <header class="top-nav glass">
+                    <div class="user-info">
+                        <span class="welcome-msg">Hello, <span id="user-display-name">User</span></span>
+                    </div>
+                    <div class="top-nav-right">
+                        <div class="balance-pill">
+                            <i class="fas fa-coins"></i>
+                            <span id="user-display-balance">Rp 0</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div id="page-content" class="fade-in">
+                    <!-- Dashboard Home -->
+                    <div id="page-dashboard" class="page">
+                        <div class="dashboard-cards">
+                            <div class="card glass balance-card">
+                                <div class="card-body">
+                                    <h3>Total Balance</h3>
+                                    <h1 id="home-balance">Rp 0</h1>
+                                    <div class="card-actions">
+                                        <button onclick="switchPage('deposit')" class="btn btn-white"><i class="fas fa-plus"></i> Deposit</button>
+                                        <button onclick="switchPage('topup')" class="btn btn-white-outline"><i class="fas fa-paper-plane"></i> Top Up</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-header">
+                            <h3>Recent Transactions</h3>
+                            <button onclick="switchPage('history')" class="btn-text">View All</button>
+                        </div>
+                        <div class="table-responsive glass">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Target/Method</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-transactions-list">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Top Up Page -->
+                    <div id="page-topup" class="page" style="display: none;">
+                        <h3>Top Up E-Wallet</h3>
+                        <div class="topup-grid">
+                            <div class="topup-item glass" onclick="openTopUpModal('DANA')">
+                                <i class="fas fa-wallet" style="color: #008ced;"></i>
+                                <span>DANA</span>
+                            </div>
+                            <div class="topup-item glass" onclick="openTopUpModal('OVO')">
+                                <i class="fas fa-wallet" style="color: #4c2a86;"></i>
+                                <span>OVO</span>
+                            </div>
+                            <div class="topup-item glass" onclick="openTopUpModal('GoPay')">
+                                <i class="fas fa-wallet" style="color: #00aa13;"></i>
+                                <span>GoPay</span>
+                            </div>
+                            <div class="topup-item glass" onclick="openTopUpModal('ShopeePay')">
+                                <i class="fas fa-wallet" style="color: #ee4d2d;"></i>
+                                <span>ShopeePay</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deposit Page -->
+                    <div id="page-deposit" class="page" style="display: none;">
+                        <h3>Deposit Saldo</h3>
+                        <div class="deposit-container glass">
+                            <form id="deposit-form">
+                                <div class="form-group">
+                                    <label>Nominal Deposit</label>
+                                    <input type="number" id="deposit-amount" required placeholder="Min. 10.000">
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Method</label>
+                                    <select id="deposit-method" required>
+                                        <option value="QRIS">QRIS</option>
+                                        <option value="DANA">DANA</option>
+                                        <option value="OVO">OVO</option>
+                                        <option value="GoPay">GoPay</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-full">Deposit Now</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- History Page -->
+                    <div id="page-history" class="page" style="display: none;">
+                        <h3>Transaction History</h3>
+                        <div class="table-responsive glass">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Target/Method</th>
+                                        <th>Amount</th>
+                                        <th>Fee+Tax</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="full-transactions-list">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- Admin Section -->
+    <section id="admin-section" class="section" style="display: none;">
+        <div class="dashboard-wrapper">
+            <aside class="sidebar glass">
+                <div class="sidebar-header">
+                    <i class="fas fa-shield-alt logo-icon"></i>
+                    <span class="logo-text">Admin Panel</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="active" data-admin-page="admin-stats"><i class="fas fa-chart-line"></i> <span>Overview</span></li>
+                        <li data-admin-page="admin-users"><i class="fas fa-users"></i> <span>Manage Users</span></li>
+                        <li data-admin-page="admin-txs"><i class="fas fa-exchange-alt"></i> <span>Transactions</span></li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <button id="admin-logout-btn" class="btn btn-outline btn-full">Logout</button>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <header class="top-nav glass">
+                    <div class="user-info">
+                        <span class="welcome-msg">Admin Dashboard</span>
+                    </div>
+                </header>
+
+                <div id="admin-page-content" class="fade-in">
+                    <!-- Admin Overview -->
+                    <div id="admin-stats" class="admin-page">
+                        <div class="stats-grid">
+                            <div class="stat-card glass">
+                                <i class="fas fa-users"></i>
+                                <div class="stat-info">
+                                    <span class="stat-label">Total Users</span>
+                                    <h2 id="total-users">0</h2>
+                                </div>
+                            </div>
+                            <div class="stat-card glass">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <div class="stat-info">
+                                    <span class="stat-label">Total Transactions</span>
+                                    <h2 id="total-tx">0</h2>
+                                </div>
+                            </div>
+                            <div class="stat-card glass">
+                                <i class="fas fa-vault"></i>
+                                <div class="stat-info">
+                                    <span class="stat-label">Total Volume</span>
+                                    <h2 id="total-volume">Rp 0</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manage Users -->
+                    <div id="admin-users" class="admin-page" style="display: none;">
+                        <h3>Manage Users</h3>
+                        <div class="table-responsive glass">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-user-list">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- All Transactions -->
+                    <div id="admin-txs" class="admin-page" style="display: none;">
+                        <h3>All Transactions</h3>
+                        <div class="table-responsive glass">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-tx-list">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- Top Up Modal -->
+    <div id="topup-modal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="modal-title">Top Up</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="topup-form">
+                <input type="hidden" id="topup-wallet-type">
+                <div class="form-group">
+                    <label>Nomor Tujuan</label>
+                    <input type="text" id="topup-phone" required placeholder="08xxxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Nominal</label>
+                    <input type="number" id="topup-amount" required placeholder="Min. 10.000">
+                </div>
+                <div class="summary-box">
+                    <div class="summary-item">
+                        <span>Biaya Admin</span>
+                        <span>Rp 1.500</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Pajak</span>
+                        <span>Rp 500</span>
+                    </div>
+                    <hr>
+                    <div class="summary-item total">
+                        <span>Total Potong Saldo</span>
+                        <span id="total-deduction">Rp 0</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Process Top Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Balance Modal (Admin) -->
+    <div id="user-balance-modal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3>Adjust Balance</h3>
+                <span class="close-modal-balance">&times;</span>
+            </div>
+            <form id="adjust-balance-form">
+                <input type="hidden" id="adjust-user-email">
+                <div class="form-group">
+                    <label>Action</label>
+                    <select id="adjust-action">
+                        <option value="add">Add Balance</option>
+                        <option value="subtract">Subtract Balance</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="adjust-amount" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
